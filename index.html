@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f6f2" />
+    <meta
+      name="description"
+      content="Простой и красивый список задач на каждый день."
+    />
+    <title>Дело — твои задачи</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="Дело — на главную">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M8 16.5 13.2 22 24.5 10" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M16 3.5a12.5 12.5 0 1 0 12.5 12.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span>дело<span class="brand-period">.</span></span>
+        </a>
+
+        <div class="sidebar-label">ТВОЁ ПРОСТРАНСТВО</div>
+        <nav class="sidebar-nav" aria-label="Основная навигация">
+          <button class="nav-link is-active" type="button" data-view="all">
+            <span class="nav-icon" aria-hidden="true">▦</span>
+            <span>Все задачи</span>
+            <span class="nav-count" id="nav-all-count">0</span>
+          </button>
+          <button class="nav-link" type="button" data-view="today">
+            <span class="nav-icon nav-icon-calendar" aria-hidden="true">▣</span>
+            <span>На сегодня</span>
+          </button>
+          <button class="nav-link" type="button" data-view="upcoming">
+            <span class="nav-icon" aria-hidden="true">◷</span>
+            <span>Предстоящие</span>
+          </button>
+          <button class="nav-link" type="button" data-view="completed">
+            <span class="nav-icon" aria-hidden="true">✓</span>
+            <span>Выполненные</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-label">МОИ СПИСКИ</div>
+        <nav class="sidebar-nav category-nav" id="category-nav" aria-label="Фильтр по категориям">
+          <button class="category-link is-selected" type="button" data-category="all">
+            <span class="category-dot dot-all"></span>
+            <span>Все категории</span>
+          </button>
+          <div id="category-links"></div>
+          <button class="category-link category-manage-link" id="manage-categories-button" type="button">
+            <span class="category-manage-icon" aria-hidden="true">＋</span>
+            <span>Управлять списками</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="focus-card">
+            <span class="focus-spark" aria-hidden="true">✳</span>
+            <p class="focus-title">Маленькими шагами</p>
+            <p class="focus-copy">Большие дела тоже становятся простыми.</p>
+            <div class="focus-progress">
+              <span id="focus-progress-bar"></span>
+            </div>
+            <p class="focus-caption" id="focus-caption">Начни с одной задачи</p>
+          </div>
+          <div class="sidebar-footer">
+            <span class="avatar">Я</span>
+            <span class="profile-name">Мой список</span>
+            <span class="profile-menu" aria-hidden="true">···</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumb"><span>Моё пространство</span><span class="breadcrumb-slash">/</span><strong>Задачи</strong></div>
+          <div class="topbar-right">
+            <div class="connection-status" id="connection-status" role="status">
+              <span class="status-dot"></span>
+              <span id="connection-label">Подключаемся…</span>
+            </div>
+            <span class="topbar-date" id="topbar-date"></span>
+          </div>
+        </header>
+
+        <section class="content-wrap">
+          <div class="greeting-row">
+            <div>
+              <p class="eyebrow" id="greeting-date"></p>
+              <h1 id="page-title">Всё под контролем<span class="title-spark">✳</span></h1>
+              <p class="page-subtitle" id="page-subtitle">Небольшой план — уже хороший старт.</p>
+            </div>
+            <button class="primary-button" id="add-task-button" type="button">
+              <span class="button-plus" aria-hidden="true">+</span>
+              <span>Новая задача</span>
+              <span class="button-shortcut">N</span>
+            </button>
+          </div>
+
+          <section class="overview-grid" aria-label="Сводка по задачам">
+            <article class="overview-card overview-card-total">
+              <div class="overview-card-top">
+                <span class="overview-label">Всего задач</span>
+                <span class="overview-icon icon-total" aria-hidden="true">▤</span>
+              </div>
+              <div class="overview-value" id="total-count">0</div>
+              <div class="overview-note">в твоём списке</div>
+              <div class="mini-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </article>
+            <article class="overview-card overview-card-done">
+              <div class="overview-card-top">
+                <span class="overview-label">Уже готово</span>
+                <span class="overview-icon icon-done" aria-hidden="true">✓</span>
+              </div>
+              <div class="overview-value" id="completed-count">0</div>
+              <div class="overview-note" id="completed-note">классно идёшь</div>
+              <div class="completion-track"><span id="completion-bar"></span></div>
+            </article>
+            <article class="overview-card overview-card-open">
+              <div class="overview-card-top">
+                <span class="overview-label">Осталось сделать</span>
+                <span class="overview-icon icon-open" aria-hidden="true">◷</span>
+              </div>
+              <div class="overview-value" id="open-count">0</div>
+              <div class="overview-note">всё по силам</div>
+              <div class="open-decoration" aria-hidden="true"><span>○</span><span>○</span><span>○</span><span>○</span></div>
+            </article>
+            <article class="overview-card overview-card-overdue">
+              <div class="overview-card-top">
+                <span class="overview-label">Просрочено</span>
+                <span class="overview-icon icon-overdue" aria-hidden="true">!</span>
+              </div>
+              <div class="overview-value" id="overdue-count">0</div>
+              <div class="overview-note">разберёмся без спешки</div>
+              <span class="overdue-decoration" aria-hidden="true">↗</span>
+            </article>
+          </section>
+
+          <section class="task-section" aria-label="Список задач">
+            <div class="task-section-heading">
+              <div class="section-title-wrap">
+                <h2 id="list-title">Мои задачи</h2>
+                <span class="task-total-pill" id="visible-count">0</span>
+              </div>
+              <button class="sort-button" id="sort-button" type="button" aria-label="Изменить сортировку" title="Изменить сортировку">
+                <span aria-hidden="true">↕</span>
+                <span id="sort-label">Мой порядок</span>
+                <span class="sort-chevron" aria-hidden="true">⌄</span>
+              </button>
+            </div>
+
+            <div class="toolbar">
+              <label class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8" /><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+                <input id="search-input" type="search" placeholder="Найди задачу, описание или список…" autocomplete="off" />
+                <kbd>/</kbd>
+              </label>
+              <div class="status-filters" role="group" aria-label="Фильтр по статусу">
+                <button class="status-filter is-active" type="button" data-status="all">Все</button>
+                <button class="status-filter" type="button" data-status="open">Активные</button>
+                <button class="status-filter" type="button" data-status="overdue">Просроченные</button>
+              </div>
+            </div>
+
+            <div class="tasks-list" id="tasks-list" aria-live="polite"></div>
+            <div class="list-footnote" id="list-footnote"></div>
+          </section>
+
+          <footer class="page-footer">
+            <span>Один шаг за раз — и ты уже ближе.</span>
+            <span>Сделано с заботой <span class="footer-heart">♥</span></span>
+          </footer>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal-backdrop" id="task-modal" hidden>
+      <section class="task-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-heading">
+          <div>
+            <p class="eyebrow">НОВАЯ СТРАНИЦА В ТВОЁМ ПЛАНЕ</p>
+            <h2 id="modal-title">Добавить задачу</h2>
+          </div>
+          <button class="modal-close" id="modal-close" type="button" aria-label="Закрыть">×</button>
+        </div>
+        <form id="task-form">
+          <label class="form-label" for="task-title">Что нужно сделать?<span class="required-mark">*</span></label>
+          <input class="form-control title-control" id="task-title" name="title" maxlength="200" placeholder="Например, подготовиться к презентации" required />
+          <label class="form-label" for="task-description">Немного подробностей <span class="optional-mark">необязательно</span></label>
+          <textarea class="form-control description-control" id="task-description" name="description" rows="3" placeholder="Добавь детали, чтобы ничего не забыть…"></textarea>
+          <div class="form-row">
+            <div class="form-field">
+              <label class="form-label" for="task-deadline">Срок</label>
+              <input class="form-control" id="task-deadline" name="deadline" type="datetime-local" />
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="task-tag">Список</label>
+              <select class="form-control" id="task-tag" name="tag" required>
+                <option value="study">Учёба</option>
+                <option value="work">Работа</option>
+                <option value="personal">Личное</option>
+              </select>
+            </div>
+          </div>
+          <p class="form-error" id="form-error" role="alert"></p>
+          <div class="modal-actions">
+            <button class="secondary-button" id="cancel-task-button" type="button">Отмена</button>
+            <button class="primary-button modal-submit" id="save-task-button" type="submit">Сохранить задачу <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="categories-modal" hidden>
+      <section class="task-modal categories-modal" role="dialog" aria-modal="true" aria-labelledby="categories-modal-title">
+        <div class="modal-heading">
+          <div>
+            <p class="eyebrow">НАСТРОЙ СВОЁ ПРОСТРАНСТВО</p>
+            <h2 id="categories-modal-title">Мои категории</h2>
+          </div>
+          <button class="modal-close" id="categories-modal-close" type="button" aria-label="Закрыть">×</button>
+        </div>
+        <p class="categories-intro">Создавай свои списки, меняй названия и выбирай цвет.</p>
+        <p class="categories-api-notice" id="categories-api-notice" hidden></p>
+        <div class="category-editor" id="category-editor" hidden>
+          <form id="category-form">
+            <label class="form-label" for="category-name">Название категории<span class="required-mark">*</span></label>
+            <input class="form-control" id="category-name" name="name" maxlength="40" placeholder="Например, Хобби" required />
+            <label class="form-label" for="category-color">Цвет</label>
+            <select class="form-control" id="category-color" name="color">
+              <option value="sage">Зелёный</option>
+              <option value="blue">Голубой</option>
+              <option value="peach">Персиковый</option>
+              <option value="lilac">Сиреневый</option>
+              <option value="rose">Розовый</option>
+              <option value="yellow">Жёлтый</option>
+            </select>
+            <p class="form-error" id="category-form-error" role="alert"></p>
+            <div class="modal-actions">
+              <button class="secondary-button" id="cancel-category-button" type="button">Отмена</button>
+              <button class="primary-button modal-submit" id="save-category-button" type="submit">Сохранить категорию <span aria-hidden="true">→</span></button>
+            </div>
+          </form>
+        </div>
+        <div class="category-manager-list" id="category-manager-list"></div>
+        <button class="add-category-button" id="add-category-button" type="button"><span aria-hidden="true">＋</span> Добавить категорию</button>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
