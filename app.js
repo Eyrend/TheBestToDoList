@@ -178,6 +178,58 @@ function categoryColor(id) {
   return CATEGORY_COLORS.includes(color) ? color : "sage";
 }
 
+function normalizeSearchText(value) {
+  return String(value ?? "")
+    .toLocaleLowerCase("ru")
+    .replace(/ё/g, "е")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+function editDistance(left, right) {
+  const rows = left.length + 1;
+  const columns = right.length + 1;
+  const distance = Array.from({ length: rows }, () => new Array(columns).fill(0));
+  for (let row = 0; row < rows; row += 1) distance[row][0] = row;
+  for (let column = 0; column < columns; column += 1) distance[0][column] = column;
+
+  for (let row = 1; row < rows; row += 1) {
+    for (let column = 1; column < columns; column += 1) {
+      const substitutionCost = left[row - 1] === right[column - 1] ? 0 : 1;
+      distance[row][column] = Math.min(
+        distance[row - 1][column] + 1,
+        distance[row][column - 1] + 1,
+        distance[row - 1][column - 1] + substitutionCost,
+      );
+      if (
+        row > 1 &&
+        column > 1 &&
+        left[row - 1] === right[column - 2] &&
+        left[row - 2] === right[column - 1]
+      ) {
+        distance[row][column] = Math.min(distance[row][column], distance[row - 2][column - 2] + 1);
+      }
+    }
+  }
+  return distance[left.length][right.length];
+}
+
+function matchesSearch(query, text) {
+  const queryTokens = normalizeSearchText(query).split(" ").filter(Boolean);
+  const textTokens = normalizeSearchText(text).split(" ").filter(Boolean);
+  if (!queryTokens.length) return true;
+
+  return queryTokens.every((queryToken) => {
+    const maxDistance = queryToken.length < 3 ? 0 : queryToken.length < 6 ? 1 : queryToken.length < 11 ? 2 : 3;
+    return textTokens.some((textToken) =>
+      textToken.includes(queryToken) ||
+      (maxDistance > 0 &&
+        Math.abs(textToken.length - queryToken.length) <= maxDistance &&
+        editDistance(queryToken, textToken) <= maxDistance)
+    );
+  });
+}
+
 function taskCountLabel(count) {
   const lastTwo = count % 100;
   const last = count % 10;
@@ -388,7 +440,7 @@ function formatDeadline(value) {
 }
 
 function filteredTasks() {
-  const query = state.query.trim().toLocaleLowerCase("ru");
+  const query = state.query.trim();
   return state.tasks.filter((task) => {
     if (state.category !== "all" && task.tag !== state.category) return false;
     if (state.view === "today" && (!task.deadline || localDateKey(new Date(task.deadline)) !== localDateKey(new Date()))) return false;
@@ -397,10 +449,8 @@ function filteredTasks() {
     if (state.status === "open" && task.is_completed) return false;
     if (state.status === "overdue" && !isOverdue(task)) return false;
     if (query) {
-      const haystack = [task.title, task.description, categoryName(task.tag)]
-        .join(" ")
-        .toLocaleLowerCase("ru");
-      if (!haystack.includes(query)) return false;
+      const searchableText = [task.title, task.description, categoryName(task.tag)].join(" ");
+      if (!matchesSearch(query, searchableText)) return false;
     }
     return true;
   });
