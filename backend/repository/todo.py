@@ -37,3 +37,30 @@ async def create_todo(
     await session.refresh(todo)
 
     return todo
+
+async def get_todo_by_id(
+        session: AsyncSession,
+        todo_id: int
+) -> ToDoModel | None:
+    statement = select(ToDoModel).where(todo_id == ToDoModel.id)
+
+    result = await session.scalar(statement)
+
+    return result
+
+async def delete_todo(
+        session: AsyncSession,
+        todo_id: int
+) -> bool:
+    statement = select(ToDoModel).where(todo_id == ToDoModel.id)
+
+    todo = await session.scalar(statement)
+    if todo is None:
+        return False
+    
+    await session.delete(todo)
+    await session.commit()
+
+    return True
+
+    

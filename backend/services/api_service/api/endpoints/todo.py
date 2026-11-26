@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from services.api_service.dependencies.database import get_session
-from repository.todo import get_all_todos, create_todo
+from repository.todo import get_all_todos, create_todo, get_todo_by_id, delete_todo
 from services.api_service.schemas.todo import ToDoRead, ToDoCreate
 
 router = APIRouter()
@@ -22,3 +22,31 @@ async def create_todo_endpoint(
     todo = await create_todo(session, todo_data)
 
     return todo
+
+@router.get("/todos/{todo_id}", response_model=ToDoRead)
+async def get_todo_endpoint(
+    todo_id: int,
+    session: AsyncSession = Depends(get_session) 
+) -> ToDoRead:
+    todo = await get_todo_by_id(session, todo_id)
+
+    if todo is None:
+        raise HTTPException(
+            status_code=404,
+            detail="ToDo not found"
+        )
+
+    return todo
+
+@router.delete("/todos/{todo_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_endpoint(
+    todo_id: int,
+    session: AsyncSession = Depends(get_session)
+) -> None:
+    delete_query = await delete_todo(session, todo_id)
+
+    if not delete_query:
+        raise HTTPException(
+            status_code=404,
+            detail="ToDo not found"
+        )
