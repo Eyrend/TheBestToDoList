@@ -21,4 +21,11 @@ class ToDoCreate(BaseModel):
 
     model_config = ConfigDict(extra='forbid')
 
-    
+class ToDoUpdate(BaseModel):
+    title: str | None = None
+    description: str | None = None
+    deadline: datetime | None = None
+    tag: str | None = None
+    is_completed: bool | None = None
+
+    model_config = ConfigDict(extra="forbid")

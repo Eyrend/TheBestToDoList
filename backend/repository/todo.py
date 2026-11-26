@@ -3,7 +3,7 @@ from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from models.todo import ToDoModel
-from services.api_service.schemas.todo import ToDoCreate
+from services.api_service.schemas.todo import ToDoCreate, ToDoUpdate
 
 async def get_all_todos(session: AsyncSession) -> list[ToDoModel]:
     statement = select(ToDoModel).order_by(ToDoModel.position)
@@ -63,4 +63,22 @@ async def delete_todo(
 
     return True
 
-    
+async def update_todo(
+        session: AsyncSession,
+        todo_id: int,
+        todo_data: ToDoUpdate
+) -> ToDoModel | None:
+    todo = await get_todo_by_id(session, todo_id)
+
+    if todo is None:
+        return None
+
+    update_data = todo_data.model_dump(exclude_unset=True)
+
+    for key, value in update_data.items():
+        setattr(todo, key, value)
+
+    await session.commit()
+    await session.refresh(todo)
+
+    return todo
