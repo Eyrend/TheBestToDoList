@@ -5,10 +5,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from models.todo import ToDoModel
 from services.api_service.schemas.todo import ToDoCreate, ToDoUpdate
 
-async def get_all_todos(session: AsyncSession) -> list[ToDoModel]:
-    statement = select(ToDoModel).order_by(ToDoModel.position)
+async def get_all_todos(session: AsyncSession, 
+                        tag: str | None = None
+) -> list[ToDoModel]:
+    statement = select(ToDoModel)
 
+    if tag is not None:
+        statement = statement.where(ToDoModel.tag == tag)
+
+    statement = statement.order_by(ToDoModel.position)
     result = await session.scalars(statement)
+
 
     return list(result.all())
 
@@ -40,7 +47,7 @@ async def create_todo(
 
 async def get_todo_by_id(
         session: AsyncSession,
-        todo_id: int
+        todo_id: int,
 ) -> ToDoModel | None:
     statement = select(ToDoModel).where(todo_id == ToDoModel.id)
 

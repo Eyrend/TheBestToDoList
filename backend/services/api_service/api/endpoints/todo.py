@@ -8,9 +8,12 @@ from services.api_service.schemas.todo import ToDoRead, ToDoCreate, ToDoUpdate
 router = APIRouter()
 
 @router.get("/todos", response_model=list[ToDoRead])
-async def get_todos(session: AsyncSession = Depends(get_session)) -> list[ToDoRead]:
+async def get_todos(
+    session: AsyncSession = Depends(get_session),
+    tag: str | None = None
+) -> list[ToDoRead]:
 
-    result = await get_all_todos(session)
+    result = await get_all_todos(session, tag)
 
     return result
 

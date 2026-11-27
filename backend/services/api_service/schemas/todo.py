@@ -1,5 +1,6 @@
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
+from typing import Annotated
 
 class ToDoRead(BaseModel):
     id: int
@@ -22,10 +23,10 @@ class ToDoCreate(BaseModel):
     model_config = ConfigDict(extra='forbid')
 
 class ToDoUpdate(BaseModel):
-    title: str | None = None
+    title: Annotated[str, Field(default=None)]
     description: str | None = None
     deadline: datetime | None = None
-    tag: str | None = None
-    is_completed: bool | None = None
+    tag: Annotated[str, Field(default=None)]
+    is_completed: Annotated[bool, Field(default=None)]
 
     model_config = ConfigDict(extra="forbid")
