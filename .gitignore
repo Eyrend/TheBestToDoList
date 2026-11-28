@@ -18,3 +18,4 @@ htmlcov/
 .idea/
 # VS Code
 ./vscode
+.vscode/
