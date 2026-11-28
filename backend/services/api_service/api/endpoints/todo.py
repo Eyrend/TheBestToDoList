@@ -1,9 +1,10 @@
 from fastapi import APIRouter, Depends, status, HTTPException
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from services.api_service.dependencies.database import get_session
-from repository.todo import get_all_todos, create_todo, get_todo_by_id, delete_todo, update_todo
-from services.api_service.schemas.todo import ToDoRead, ToDoCreate, ToDoUpdate
+from repository.todo import get_all_todos, create_todo, get_todo_by_id, delete_todo, update_todo, update_todo_order
+from services.api_service.schemas.todo import ToDoRead, ToDoCreate, ToDoUpdate, ToDoOrder
 
 router = APIRouter()
 
@@ -29,7 +30,7 @@ async def create_todo_endpoint(
 @router.get("/todos/{todo_id}", response_model=ToDoRead)
 async def get_todo_endpoint(
     todo_id: int,
-    session: AsyncSession = Depends(get_session) 
+    session: AsyncSession = Depends(get_session)
 ) -> ToDoRead:
     todo = await get_todo_by_id(session, todo_id)
 
@@ -42,7 +43,7 @@ async def get_todo_endpoint(
     return todo
 
 @router.delete("/todos/{todo_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_endpoint(
+async def delete_category_endpoint(
     todo_id: int,
     session: AsyncSession = Depends(get_session)
 ) -> None:
@@ -60,7 +61,6 @@ async def update_todo_endpoint(
     todo_data: ToDoUpdate,
     session: AsyncSession = Depends(get_session),
 ) -> ToDoRead:
-
     update_query = await update_todo(session, todo_id, todo_data)
 
     if update_query is None:
@@ -70,3 +70,18 @@ async def update_todo_endpoint(
         )
 
     return update_query
+
+@router.put("/todos/order", response_model=ToDoOrder)
+async def update_order_endpoint(
+    order_data: ToDoOrder,
+    session: AsyncSession = Depends(get_session)
+) -> ToDoOrder:
+    try:
+        await update_todo_order(session, order_data.task_ids)
+    except ValueError:
+        raise HTTPException(
+            status_code=422,
+            detail="Invalid tasks IDs"
+        )
+
+    return order_data

@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, status, HTTPException
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from services.api_service.dependencies.database import get_session
@@ -9,8 +10,8 @@ router = APIRouter()
 
 @router.get("/categories", response_model=list[CategoryRead])
 async def get_categories(
-    session: AsyncSession = Depends(get_session),
-):
+    session: AsyncSession = Depends(get_session)
+) -> list[CategoryRead]:
     result = await get_all_categories(session)
 
     return result
@@ -28,7 +29,6 @@ async def create_category_endpoint(
             detail="Could not create a category. Such category already exists"
         )
 
-
     return category
 
 @router.patch("/categories/{category_id}", response_model=CategoryRead)
@@ -37,7 +37,6 @@ async def update_category_endpoint(
     category_data: CategoryUpdate,
     session: AsyncSession = Depends(get_session)
 ) -> CategoryRead:
-
     try:
         update_query = await update_category(session, category_id, category_data)
     except ValueError:

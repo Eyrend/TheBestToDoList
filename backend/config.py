@@ -1,7 +1,16 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+
 class Settings(BaseSettings):
     database_url: str
-    model_config = SettingsConfigDict(env_file=".env")
+    debug: bool = False
+    frontend_url: str = "http://localhost:5500"
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
 
 settings = Settings()

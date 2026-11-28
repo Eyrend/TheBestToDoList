@@ -9,8 +9,8 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from config import settings
 from database.base import Base
 
-from backend.models.todo import ToDoModel
-from backend.models.category import CategoryModel
+from models.todo import ToDoModel
+from models.category import CategoryModel
 
 
 config = context.config

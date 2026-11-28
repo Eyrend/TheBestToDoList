@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from uuid import uuid4
 
 from models.category import CategoryModel
-from services.api_service.schemas.category import CategoryRead, CategoryCreate, CategoryUpdate
+from services.api_service.schemas.category import CategoryCreate, CategoryUpdate
 from models.todo import ToDoModel
 
 async def get_all_categories(
@@ -23,6 +23,7 @@ async def get_category(
         category_id: str
 ) -> CategoryModel | None:
     statement = select(CategoryModel).where(CategoryModel.id == category_id)
+
     result = await session.scalar(statement)
 
     return result
@@ -31,10 +32,13 @@ async def create_category(
         session: AsyncSession,
         category_data: CategoryCreate
 ) -> CategoryModel:
-    statement = select(CategoryModel).where(category_data.name.strip().lower() == func.lower(func.trim(CategoryModel.name)))
+    statement = select(CategoryModel).where(category_data.name.strip().lower() ==
+                                            func.lower(func.trim(CategoryModel.name)))
 
     result = await session.scalar(statement)
 
+
+    # If select-query to DB returns something it means category that user would like to create already exists
     if result is not None:
         raise ValueError("Such category already exists")
 
@@ -62,21 +66,23 @@ async def update_category(
 ) -> CategoryModel | None:
     category = await get_category(session, category_id)
 
+    # If get_category returns None there is no such category, so we stop our function
     if category is None:
         return None
 
+    # Get only fields explicitly provided by the client
     update_data = category_data.model_dump(exclude_unset=True)
 
-
+    # Check if a name is needed to be changed and cheking for corretness of the insert value
     if category_data.name is not None:
         statement = select(CategoryModel).where(category_data.name.strip().lower() == func.lower(func.trim(CategoryModel.name)),
                                             category_id != CategoryModel.id)
         result = await session.scalar(statement)
-
         if result is not None:
                 await session.rollback()
                 raise ValueError("Such category already exists")
 
+    # Updating data in the category
     for key, value in update_data.items():
         setattr(category, key, value)
 
@@ -94,18 +100,22 @@ async def delete_category(
         category_id: str
 ) -> bool:
     category = await get_category(session, category_id)
+
     if category is None:
         return False
 
-    statement = select(
-        exists().where(ToDoModel.tag == category_id)
-    )
+    statement = select(exists().where(ToDoModel.tag == category_id))
+
     result = await session.scalar(statement)
 
     if result:
         raise ValueError("Category is used by existing tasks")
 
-    await session.delete(category)
-    await session.commit()
+    try:
+        await session.delete(category)
+        await session.commit()
+    except IntegrityError:
+        await session.rollback()
+        raise ValueError("Category is used by existing tasks")
 
     return True

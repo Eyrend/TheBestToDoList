@@ -1,12 +1,12 @@
 from sqlalchemy import select, func
-
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from models.todo import ToDoModel
 from services.api_service.schemas.todo import ToDoCreate, ToDoUpdate
 
-async def get_all_todos(session: AsyncSession, 
-                        tag: str | None = None
+async def get_all_todos(
+        session: AsyncSession,
+        tag: str | None = None
 ) -> list[ToDoModel]:
     statement = select(ToDoModel)
 
@@ -14,6 +14,7 @@ async def get_all_todos(session: AsyncSession,
         statement = statement.where(ToDoModel.tag == tag)
 
     statement = statement.order_by(ToDoModel.position)
+
     result = await session.scalars(statement)
 
 
@@ -24,6 +25,7 @@ async def create_todo(
         todo_data: ToDoCreate,
 ) -> ToDoModel:
     statement = select(
+        # Get the highest position; use -1 if the list is empty so the first task gets position 0.
         func.coalesce(func.max(ToDoModel.position), -1)
     )
 
@@ -47,7 +49,7 @@ async def create_todo(
 
 async def get_todo_by_id(
         session: AsyncSession,
-        todo_id: int,
+        todo_id: int
 ) -> ToDoModel | None:
     statement = select(ToDoModel).where(todo_id == ToDoModel.id)
 
@@ -64,7 +66,7 @@ async def delete_todo(
     todo = await session.scalar(statement)
     if todo is None:
         return False
-    
+
     await session.delete(todo)
     await session.commit()
 
@@ -89,3 +91,33 @@ async def update_todo(
     await session.refresh(todo)
 
     return todo
+
+async def update_todo_order(
+        session: AsyncSession,
+        task_ids: list[int]
+) -> None:
+    statement = select(ToDoModel)
+
+    result = await session.scalars(statement)
+
+    todos = list(result.all())
+    existing_ids = [todo.id for todo in todos]
+    # If there is a difference within list and set of the same array, it means somehow there was sent duplicates
+    if len(task_ids) != len(set(task_ids)):
+        await session.rollback()
+        raise ValueError("Invalid task IDs")
+
+    if set(existing_ids) != set(task_ids):
+        await session.rollback()
+        raise ValueError("Invalid task IDs")
+
+    todos_by_id = {todo.id: todo for todo in todos}
+
+    for position, todo_id in enumerate(task_ids):
+        setattr(todos_by_id[todo_id], "position", position)
+
+    try:
+        await session.commit()
+    except Exception:
+        await session.rollback()
+        raise
